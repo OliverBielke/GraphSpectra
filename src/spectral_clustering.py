@@ -1,33 +1,36 @@
 import numpy as np
 from numpy.typing import NDArray
+from sklearn.cluster import KMeans
 
-def spectral_clustering(edges:NDArray[np.int_], k:int):
+def spectral_clustering(edges:NDArray[np.int_], k:int) -> NDArray[np.int_]:
+	"""Perform spectral clustering. 
+	
+	Args:
+		edges (NDArray[int]): The numpy array of all the edges. Shape (int, int). 
+	
+	Returns:
+		cluster_labels (NDArray[int]): Cluster label for each point. Shape (n). """
 
-	# Get the affinity matrix
-	A = np.zeros((edges.max(), edges.max())) # (n, n)
-	A[edges[:, 0]-1, edges[:, 1]-1] = 1 # (n, n)
+	_, eigvects = eig_L(edges=edges)
 
-	# Sum the rows
-	D = np.diag(A.sum(axis=1)) # (n, n)
+	# Form the X matrix
+	X = eigvects[:, :k] # (n, k)
 
-	# Get the L matrix
-	D_nsqrt = np.diag(np.diag(D)**(-0.5)) # (n, n)
-	L = D_nsqrt @ A @ D_nsqrt # (n, n)
+	# Form the Y matrix by normalizing the rows
+	norm = np.linalg.norm(X, axis=-1, keepdims=True) # (n, 1)
+	Y = X / norm # (n, k)
 
-	# Get the eigenvalues of L
-	eigvals, _ = np.linalg.eig(L)
-	sorted_eigvals = sorted(eigvals)
+	# Cluster the rows of Y
+	cluster_labels = KMeans(n_clusters=k, n_init=10, random_state=42).fit_predict(Y) # (n,)
 
-
-
-	return
+	return cluster_labels
 
 
 def communities(edges:NDArray[np.int_]) -> int:
 	"""Returns how many communities there are in the graph. 
 	
 	Args:
-		edges (NDArray[int]): The numpy array of all the edges. 
+		edges (NDArray[int]): The numpy array of all the edges. Shape (int, int). 
 	
 	Returns:
 		communities (int): The number of communities in the graph. """
@@ -53,7 +56,7 @@ def eig_L(edges:NDArray[np.int_]) -> tuple[NDArray[np.float64], NDArray[np.float
 	"""Get the eigenvalues and vectors sorted in descending order from the matrix L. 
 	
 	Args:
-		edges (NDArray[int]): The numpy array of all the edges. 
+		edges (NDArray[int]): The numpy array of all the edges. Shape (int, int). 
 		
 	Returns:
 		eigenvalues (NDArray[float64]): The eigenvalues sorted in descending order. Shape (n)
@@ -72,6 +75,10 @@ def eig_L(edges:NDArray[np.int_]) -> tuple[NDArray[np.float64], NDArray[np.float
 
 	# Get the eigenvalues of L
 	eigvals, eigvects = np.linalg.eig(L)
+
+	#Check that the eigenvectors are orthonormal
+	orth_check = eigvects @ eigvects.T
+	assert np.all(np.isclose(orth_check, np.eye(*orth_check.shape)))
 
 	# Sorted indexs in descending order
 	eig_sort_idx = np.argsort(-eigvals)
