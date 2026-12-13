@@ -1,33 +1,53 @@
 import numpy as np
+from numpy.typing import NDArray
 
-def spectral_clustering(edges:np.ndarray):
+def spectral_clustering(edges:NDArray[np.int_], k:int):
 
 	# Get the affinity matrix
-	A = np.zeros((edges.max(), edges.max()))
-	A[edges[:, 0]-1, edges[:, 1]-1] = 1
+	A = np.zeros((edges.max(), edges.max())) # (n, n)
+	A[edges[:, 0]-1, edges[:, 1]-1] = 1 # (n, n)
 
-	D = np.diag(A.sum(axis=1)) # Sum the rows
+	# Sum the rows
+	D = np.diag(A.sum(axis=1)) # (n, n)
 
-	D_nsqrt = np.diag(np.diag(D)**(-0.5))
-	L = D_nsqrt @ A @ D_nsqrt
+	# Get the L matrix
+	D_nsqrt = np.diag(np.diag(D)**(-0.5)) # (n, n)
+	L = D_nsqrt @ A @ D_nsqrt # (n, n)
+
+	# Get the eigenvalues of L
+	eigvals, _ = np.linalg.eig(L)
+	sorted_eigvals = sorted(eigvals)
+
+
 
 	return
 
 
-def communities(edges:np.ndarray):
+def communities(edges:NDArray[np.int_]) -> int:
+	"""Returns how many communities there are in the graph. 
+	
+	Args:
+		edges (NDArray[int]): The numpy array of all the edges. 
+	
+	Returns:
+		communities (int): The number of communities in the graph. """
 
 	# Get the affinity matrix
-	A = np.zeros((edges.max(), edges.max()))
-	A[edges[:, 0]-1, edges[:, 1]-1] = 1
+	A = np.zeros((edges.max(), edges.max())) # (n, n)
+	A[edges[:, 0]-1, edges[:, 1]-1] = 1 # (n, n)
 
-	D = np.diag(A.sum(axis=1)) # Sum the rows
+	# Sum the rows
+	D = np.diag(A.sum(axis=1)) # (n, n)
 
-	D_nsqrt = np.diag(np.diag(D)**(-0.5))
-	L = D_nsqrt @ A @ D_nsqrt
+	# Get the L matrix
+	D_nsqrt = np.diag(np.diag(D)**(-0.5)) # (n, n)
+	L = D_nsqrt @ A @ D_nsqrt # (n, n)
 
+	# Get the eigenvalues of L
 	eigvals, _ = np.linalg.eig(L)
 	sorted_eigvals = sorted(eigvals)
 
+	# Find where the biggest jump in sorted eigenvalues is
 	biggest_diff = 0
 	biggest_diff_idx = 0
 	for i in range(1, len(sorted_eigvals)):
