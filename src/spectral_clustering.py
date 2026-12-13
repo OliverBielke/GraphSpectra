@@ -73,18 +73,15 @@ def eig_L(edges:NDArray[np.int_]) -> tuple[NDArray[np.float64], NDArray[np.float
 	D_nsqrt = np.diag(np.diag(D)**(-0.5)) # (n, n)
 	L = D_nsqrt @ A @ D_nsqrt # (n, n)
 
-	# Get the eigenvalues of L
-	eigvals, eigvects = np.linalg.eig(L)
+	# Get the eigenvalues of L in ascending order (can use eigh because L is real and symmetric)
+	eigvals, eigvects = np.linalg.eigh(L)
 
 	#Check that the eigenvectors are orthonormal
 	orth_check = eigvects @ eigvects.T
 	assert np.all(np.isclose(orth_check, np.eye(*orth_check.shape)))
 
-	# Sorted indexs in descending order
-	eig_sort_idx = np.argsort(-eigvals)
-
-	# Sort them
-	eigvals_sort = eigvals[eig_sort_idx]
-	eigvects_sort = eigvects[:, eig_sort_idx]
+	# Reverse to descending order
+	eigvals_sort = eigvals[::-1]
+	eigvects_sort = eigvects[:, ::-1]
 
 	return eigvals_sort, eigvects_sort
