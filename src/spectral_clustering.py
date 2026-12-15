@@ -35,21 +35,22 @@ def communities(edges:NDArray[np.int_]) -> int:
 	Returns:
 		communities (int): The number of communities in the graph. """
 
-	eigvals, _ = eig_L(edges=edges)
+	eigvals, eigvecs = eig_L(edges=edges)
 
 	# Reverse order to ascending
-	sorted_eigvals = eigvals[::-1]
+	sorted_eigvals = eigvals
+	sorted_eigvecs = eigvecs
 
 	# Find where the biggest jump in sorted eigenvalues is
 	biggest_diff = 0
 	biggest_diff_idx = 0
 	for i in range(1, len(sorted_eigvals)):
-		diff = sorted_eigvals[i] - sorted_eigvals[i-1]
+		diff = abs(sorted_eigvals[i] - sorted_eigvals[i-1])
 		if diff > biggest_diff:
 			biggest_diff = diff
 			biggest_diff_idx = i
 
-	return len(sorted_eigvals) - biggest_diff_idx
+	return biggest_diff_idx, sorted_eigvals, sorted_eigvecs
 
 
 def eig_L(edges:NDArray[np.int_]) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
